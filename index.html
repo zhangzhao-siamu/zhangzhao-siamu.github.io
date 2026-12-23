@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>2/2569 报课和上课查询</title><style>
+:root{--ink:#16243d;--mute:#5c6880;--line:#d9dfe9;--bg:#f3f5f9;--blue:#1d4e9e;--ok:#1c7a4a;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 48px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}p{margin:0 0 10px}
+.mute{color:var(--mute);font-size:14px}.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+label{display:block;font-weight:600;margin-bottom:6px}input{width:100%;font-size:22px;letter-spacing:1px;padding:12px;border:1px solid #9aa6bb;border-radius:8px}
+input:focus-visible,button:focus-visible{outline:3px solid #9dbdf0;outline-offset:1px}
+button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:17px;font-weight:600}
+button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.6}
+.who{font-size:28px;font-weight:700}.idn{font-size:20px;letter-spacing:1px}
+.row{padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}.code{font-size:20px;font-weight:700}
+.msg{border-radius:8px;padding:10px 12px;margin-bottom:10px;font-weight:600}.ok{background:#e4f4ea;color:var(--ok)}.bad{background:#fdeceb;color:var(--bad)}.warn{background:#fff3da;color:var(--warn)}
+.when{font-weight:700;color:var(--blue)}ul{margin:0;padding-left:20px}li{margin-bottom:4px}table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0 -3px 6px;font-size:12px;line-height:1.35}
+th{background:#4472c4;color:#fff;border-radius:4px;padding:6px 2px;font-size:13px}th:first-child{width:38px}td{background:#f3f5f9;color:#5c6880;border:2px solid transparent;border-radius:6px;padding:6px;vertical-align:top;overflow-wrap:break-word}
+td b{display:block;font-size:14px}td.me{background:#fff4d6;color:var(--ink);border:3px solid #d92d20}td .t{color:#b3261e;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>2/2569 报课和上课查询</h1><p class="mute">试用版，用测试学号查：1111111111、2222222222、3333333333、4444444444</p>
+<form id="f" class="box"><label for="id">输入你的学号（10位数字）</label><input id="id" inputmode="numeric" autocomplete="off" maxlength="14">
+<p id="err" class="msg bad" style="margin-top:12px" role="alert" hidden></p><button id="go">查询</button></form>
+<section id="who" class="box" hidden><p>请核对，这是你本人吗？</p><div class="who" id="wn"></div><div class="idn" id="wi"></div><p class="mute" id="wg"></p>
+<button id="yes">是我本人</button><button id="no" class="alt">不是，重新输入</button></section>
+<div id="res" hidden>
+<section class="box"><div class="who" id="rn"></div><div class="idn" id="ri"></div></section>
+<section class="box"><h2>第一步：在教务系统里报这些课</h2><p class="mute" id="cnt"></p><div id="reg"></div></section>
+<section class="box"><h2>第二步：核对报课</h2><div id="st"></div></section>
+<section class="box"><h2>第三步：实际去上这些课</h2><div id="act"></div></section>
+<section class="box"><h2>开课、放假和考试</h2><ul><li>1月18日 开始上课</li><li>2月3日-9日 春节停课</li><li>4月12日-18日 泼水节停课</li><li>5月10日-15日 期末考试，时间和教室跟平时上课一样</li></ul></section>
+<section class="box"><h2>常见问题</h2><p><b>系统里的时间、教室和这里不一样，听哪个？</b><br>上课听这里的。系统只用来报课。</p><p><b>我报的课和去上的课名字不一样，成绩怎么算？</b><br>成绩按你系统里报的课登记。</p><p><b>报错了怎么办？</b><br>在系统里改好，等下次核对后这里会更新。</p></section>
+<button id="again" class="alt">查另一个学号</button></div>
+</main><script>
+var $=function(i){return document.getElementById(i)},cur=null,API='https://script.google.com/macros/s/AKfycbzYFQ5oM5Dm9Eo0s2lriMj_d4CcroqCtQcotup0ZI3TOHGLM_665QD4hfm3ZCoE2muK/exec';
+function show(k){$('f').hidden=k!='f';$('who').hidden=k!='who';$('res').hidden=k!='res';window.scrollTo(0,0)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function rows(box,a){box.textContent='';a.forEach(function(c){var r=el('div','row');r.appendChild(el('div','code',c.code));r.appendChild(el('div','',c.name));box.appendChild(r)})}
+function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
+ ['周一','周二','周三','周四','周五','周六'].forEach(function(n,d){var r=el('tr');r.appendChild(el('th','',n));[0,1].forEach(function(p){var c=el('td');
+  g.forEach(function(x){if(x.d!=d||x.p!=p)return;if(x.forCodes)c.className='me';c.appendChild(el('b','',x.code));if(x.special)c.appendChild(el('div','t',x.time));c.appendChild(el('div','',x.name));c.appendChild(el('div','',x.room+' '+x.teacher))});r.appendChild(c)});t.appendChild(r)});return t}
+function err(t){$('err').textContent=t;$('err').hidden=!t}
+$('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g,'');err('');
+ if(v.length!=10){err('学号是10位数字，你输入了'+v.length+'位，请检查。');return}
+ $('go').disabled=true;$('go').textContent='正在查询…';
+ var stop=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(stop)stop.abort()},30000);
+ fetch(API,{method:'POST',body:v,credentials:'omit',signal:stop?stop.signal:undefined}).then(function(r){return r.json()}).then(function(d){clearTimeout(tm);done();
+  if(!d.found){err('没有找到 '+v+'。请核对学号，确认没错就联系老师。');return}
+  cur=d;$('wn').textContent=d.name;$('wi').textContent=d.id;$('wg').textContent=d.group;show('who')})
+ .catch(function(){clearTimeout(tm);done();err('没有查到结果，请检查网络后再试。人在中国需要开 VPN。')})};
+function done(){$('go').disabled=false;$('go').textContent='查询'}
+$('no').onclick=$('again').onclick=function(){cur=null;$('id').value='';show('f');$('id').focus()};
+$('yes').onclick=function(){var d=cur,s=$('st'),a=$('act');$('rn').textContent=d.name;$('ri').textContent=d.id;
+ $('cnt').textContent='一共 '+d.reg.length+' 门，课号要完全一样。';rows($('reg'),d.reg);s.textContent='';a.textContent='';
+ if(d.status=='ok')s.appendChild(el('div','msg ok','已核对，全部报对了。'));
+ else if(d.status=='none')s.appendChild(el('div','msg warn','还没有查到你的报课。请先去教务系统报课。'));
+ else{s.appendChild(el('div','msg bad','报课有误，请去教务系统改正。'));
+  [['少报了',d.missing],['多报了',d.extra]].forEach(function(x){if(x[1].length)s.appendChild(el('p','',x[0]+'：'+x[1].map(function(c){return c.code+' '+c.name}).join('、')))})}
+ if(!d.go)a.appendChild(el('p','mute','报课核对无误后，这里会显示上课时间、教室和老师。'));
+ else{a.appendChild(el('p','','红框里是你要上的课，一共 '+d.go.length+' 节。'));a.appendChild(table(d.grid));a.appendChild(el('p','mute','下面写明每节课对应你报的哪门课。'));d.go.forEach(function(g){var r=el('div','row');r.appendChild(el('div','when',g.day+' '+g.time));r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));
+  r.appendChild(el('div','','教室 '+g.room+'　老师 '+g.teacher));if(g.note)r.appendChild(el('div','',g.note));if(g.exam)r.appendChild(el('div','','期末考试 '+g.exam+'，教室不变'));r.appendChild(el('div','mute','对应你报的：'+g.forCodes.join('、')));a.appendChild(r)})}
+ show('res')};
+</script></body></html>
