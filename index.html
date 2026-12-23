@@ -15,7 +15,7 @@ th{background:#4472c4;color:#fff;border-radius:4px;padding:6px 2px;font-size:13p
 td b{display:block;font-size:14px}td.me{background:#fff4d6;color:var(--ink);border:3px solid #d92d20}td .t{color:#b3261e;font-weight:700}
 [hidden]{display:none!important}
 </style></head><body><main>
-<h1>2/2569 报课和上课查询</h1><p class="mute">试用版，用测试学号查：1111111111、2222222222、3333333333、4444444444</p>
+<h1>2/2569 报课和上课查询</h1><p class="mute">暹罗大学中文本科</p>
 <form id="f" class="box"><label for="id">输入你的学号（10位数字）</label><input id="id" inputmode="numeric" autocomplete="off" maxlength="14">
 <p id="err" class="msg bad" style="margin-top:12px" role="alert" hidden></p><button id="go">查询</button></form>
 <section id="who" class="box" hidden><p>请核对，这是你本人吗？</p><div class="who" id="wn"></div><div class="idn" id="wi"></div><p class="mute" id="wg"></p>
@@ -35,7 +35,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function rows(box,a){box.textContent='';a.forEach(function(c){var r=el('div','row');r.appendChild(el('div','code',c.code));r.appendChild(el('div','',c.name));box.appendChild(r)})}
 function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
  ['周一','周二','周三','周四','周五','周六'].forEach(function(n,d){var r=el('tr');r.appendChild(el('th','',n));[0,1].forEach(function(p){var c=el('td');
-  g.forEach(function(x){if(x.d!=d||x.p!=p)return;if(x.forCodes)c.className='me';c.appendChild(el('b','',x.code));if(x.special)c.appendChild(el('div','t',x.time));c.appendChild(el('div','',x.name));c.appendChild(el('div','',x.room+' '+x.teacher))});r.appendChild(c)});t.appendChild(r)});return t}
+  g.forEach(function(x){if(x.d!=d||x.p!=p)return;if(x.forCodes)c.className='me';c.appendChild(el('b','',x.code));if(x.special)c.appendChild(el('div','t',x.time));c.appendChild(el('div','',x.name));c.appendChild(el('div','',x.room));c.appendChild(el('div','',x.teacher))});r.appendChild(c)});t.appendChild(r)});return t}
 function err(t){$('err').textContent=t;$('err').hidden=!t}
 $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g,'');err('');
  if(v.length!=10){err('学号是10位数字，你输入了'+v.length+'位，请检查。');return}
@@ -48,13 +48,16 @@ $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g
 function done(){$('go').disabled=false;$('go').textContent='查询'}
 $('no').onclick=$('again').onclick=function(){cur=null;$('id').value='';show('f');$('id').focus()};
 $('yes').onclick=function(){var d=cur,s=$('st'),a=$('act');$('rn').textContent=d.name;$('ri').textContent=d.id;
- $('cnt').textContent='一共 '+d.reg.length+' 门，课号要完全一样。';rows($('reg'),d.reg);s.textContent='';a.textContent='';
- if(d.status=='ok')s.appendChild(el('div','msg ok','已核对，全部报对了。'));
+ $('cnt').textContent=d.reg.length?'一共 '+d.reg.length+' 门，课号要完全一样。':'你这学期不用报课。';rows($('reg'),d.reg);s.textContent='';a.textContent='';
+ if(!d.reg.length)s.appendChild(el('p','mute','不用核对。'));
+ else if(d.status=='before')s.appendChild(el('div','msg warn','报课还没开始，暂定1月11日。'));
+ else if(d.status=='ok')s.appendChild(el('div','msg ok','已核对，全部报对了。'));
  else if(d.status=='none')s.appendChild(el('div','msg warn','还没有查到你的报课。请先去教务系统报课。'));
  else{s.appendChild(el('div','msg bad','报课有误，请去教务系统改正。'));
   [['少报了',d.missing],['多报了',d.extra]].forEach(function(x){if(x[1].length)s.appendChild(el('p','',x[0]+'：'+x[1].map(function(c){return c.code+' '+c.name}).join('、')))})}
  if(!d.go)a.appendChild(el('p','mute','报课核对无误后，这里会显示上课时间、教室和老师。'));
- else{a.appendChild(el('p','','红框里是你要上的课，一共 '+d.go.length+' 节。'));a.appendChild(table(d.grid));a.appendChild(el('p','mute','下面写明每节课对应你报的哪门课。'));d.go.forEach(function(g){var r=el('div','row');r.appendChild(el('div','when',g.day+' '+g.time));r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));
+ else if(!d.go.length)a.appendChild(el('p','','你这学期没有要去教室上的课。'+(d.reg.some(function(c){return c.code=='130-491'})?'130-491 是实习。':'')));
+ else{if(d.preview)a.appendChild(el('div','msg warn','预览：现在没有锁。正式使用时，报课核对无误才会显示这部分。'));a.appendChild(el('p','','红框里是你要上的课，一共 '+d.go.length+' 节。'));a.appendChild(table(d.grid));a.appendChild(el('p','mute','下面写明每节课对应你报的哪门课。'));d.go.forEach(function(g){var r=el('div','row');r.appendChild(el('div','when',g.day+' '+g.time));r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));
   r.appendChild(el('div','','教室 '+g.room+'　老师 '+g.teacher));if(g.note)r.appendChild(el('div','',g.note));if(g.exam)r.appendChild(el('div','','期末考试 '+g.exam+'，教室不变'));r.appendChild(el('div','mute','对应你报的：'+g.forCodes.join('、')));a.appendChild(r)})}
  show('res')};
 </script></body></html>
