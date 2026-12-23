@@ -52,7 +52,6 @@ function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slic
  var mj=d.majors||[];if(mj.length){sum+=3;if(mj.length>1){var z=el('tr'),y=el('td','pick','专业课：下面4门只填1门，按你自己报的专业选');y.colSpan=4;z.appendChild(y);t.appendChild(z)}
   mj.forEach(function(c){var r=el('tr');r.appendChild(el('td','c',c.code));var m=el('td');m.appendChild(el('b','',c.major+'专业'));m.appendChild(el('div','',c.name));r.appendChild(m);r.appendChild(el('td','n','3'));r.appendChild(el('td','n','99'));t.appendChild(r)})}
  var r=el('tr','sum'),q=el('td','',mj.length>1?'Total 总学分（专业课算1门）':'Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n total',String(sum)));r.appendChild(el('td'));t.appendChild(r);box.appendChild(t);
- if(d.ask)box.insertBefore(el('p','msg warn','请先找办公室张老师确认一下情况，再填报课单。'),f);
  if(mj.length>1)box.appendChild(el('p','msg warn','专业课要跟你自己报的专业一致，选错了自己负责。不确定自己是哪个专业，先问清楚再交报课单。'));
  box.appendChild(el('p','mute','Group 都填99，是中文项目的组。Remarks 空着不填。电话、邮箱填自己的，最下面 Student 处签姓名拼音和日期。'))}
 function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
@@ -80,7 +79,7 @@ $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g
 function done(){$('go').disabled=false;$('go').textContent='查询'}
 $('no').onclick=$('again').onclick=function(){cur=null;$('id').value='';show('f');$('id').focus()};
 $('yes').onclick=function(){var d=cur,s=$('st'),a=$('act');$('rn').textContent=d.name;$('ri').textContent=d.id;
- $('cnt').textContent=d.reg.length?'一共 '+(d.reg.length+((d.majors||[]).length?1:0))+' 门'+((d.majors||[]).length>1?'：'+d.reg.length+' 门固定，加 1 门专业课':'')+'。课号和课名要一模一样地抄。':d.contact?'你的选课要单独安排，请联系学院办公室（12栋6楼）。':'你这学期不用报课。';$('ex').textContent=d.mba?'5月5日-9日 期末考试，每门课的时间看上面':'5月10日-15日 期末考试，时间和教室跟平时上课一样';form($('reg'),d);$('flow').hidden=!d.reg.length;$('fd').open=d.status!='ok';s.textContent='';a.textContent='';
+ $('cnt').textContent=d.reg.length?'一共 '+(d.reg.length+((d.majors||[]).length?1:0))+' 门'+((d.majors||[]).length>1?'：'+d.reg.length+' 门固定，加 1 门专业课':'')+'。课号和课名要一模一样地抄。':d.ask?'你的选课要单独安排，请到办公室找张老师当面说。':d.contact?'你的选课要单独安排，请联系学院办公室（12栋6楼）。':'你这学期不用报课。';$('ex').textContent=d.mba?'5月5日-9日 期末考试，每门课的时间看上面':'5月10日-15日 期末考试，时间和教室跟平时上课一样';form($('reg'),d);$('flow').hidden=!d.reg.length;$('fd').open=d.status!='ok';s.textContent='';a.textContent='';
  if(!d.reg.length)s.appendChild(el('p','mute','不用核对。'));
  else if(d.status=='before')s.appendChild(el('div','msg warn','报课还没开始，暂定1月11日。'));
  else if(d.status=='ok')s.appendChild(el('div','msg ok','已核对，全部报对了。'));
