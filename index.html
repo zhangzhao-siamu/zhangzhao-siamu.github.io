@@ -14,7 +14,7 @@ button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button
 th{background:#4472c4;color:#fff;border-radius:4px;padding:6px 2px;font-size:13px}th:first-child{width:38px}td{background:#f3f5f9;color:#5c6880;border:2px solid transparent;border-radius:6px;padding:6px;vertical-align:top;overflow-wrap:break-word}
 td b{display:block;font-size:14px}td.me{background:#fff4d6;color:var(--ink);border:3px solid #d92d20}td .t{color:#b3261e;font-weight:700}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-table.reg{font-size:14px}.reg th:first-child,.reg td.c{width:78px}.reg th:nth-child(n+3){width:48px;font-size:12px}.reg td{background:#f3f5f9;color:var(--ink);padding:8px 6px}.reg .c{font-weight:700;font-size:15px;white-space:nowrap}.reg .n{text-align:center;font-weight:700}.reg .sum td{background:#deeaf1;font-weight:700}
+table.reg{font-size:14px}.reg th:first-child,.reg td.c{width:78px}.reg th:nth-child(n+3){width:48px;font-size:12px}.reg td{background:#f3f5f9;color:var(--ink);padding:8px 6px}.reg .c{font-weight:700;font-size:15px;white-space:nowrap}.reg .pick{background:#fff3da;color:var(--warn);font-weight:700}.reg td b{font-size:14px;color:var(--blue)}.reg .n{text-align:center;font-weight:700}.reg .sum td{background:#deeaf1;font-weight:700}
 summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0}ol{margin:8px 0 12px;padding-left:22px}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -46,10 +46,14 @@ function show(k){$('f').hidden=k!='f';$('who').hidden=k!='who';$('res').hidden=k
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function credit(c){return{'130-490':1,'130-491':5,'140-499':6}[c]||3}
 function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slice(0,2),dm=d.group=='数媒',mb=d.mba,sum=0,f=el('dl');
- [['Semester 学期','2'],['Academic year 学年','2569'],['Faculty 学院',mb?'MBA':dm?'Communication Arts':y<=65?'International College':'Business Administration'],['Major 专业',mb?'MBA':dm?'Film Television and Digital Media':'BBA'],['Study year 第几年',String(70-y)],['Degree 学位',(mb?'Master':'Bachelor')+' 打勾'],['Program 班别','Day Program 打勾'],['Name-Surname 姓名',d.name],['Regis. No. 学号',d.id]].forEach(function(x){f.appendChild(el('dt','',x[0]));f.appendChild(el('dd','',x[1]))});box.appendChild(f);if(d.note)box.insertBefore(el('p','msg warn',d.note),f);
+ [['Semester 学期','2'],['Academic year 学年','2569'],['Faculty 学院',mb?'MBA':dm?'Communication Arts':y<=65?'International College':'Business Administration'],['Major 专业',mb?'MBA':dm?'Film Television and Digital Media':'BBA'],['Study year 第几年',String(70-y)],['Degree 学位',(mb?'Master':'Bachelor')+' 打勾'],['Program 班别','Day Program 打勾'],['Name-Surname 姓名',d.name],['Regis. No. 学号',d.id]].forEach(function(x){f.appendChild(el('dt','',x[0]));f.appendChild(el('dd','',x[1]))});box.appendChild(f);
  var t=el('table','reg'),h=el('tr');['Course No.','Course Title','Credit','Group'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
  d.reg.forEach(function(c){var r=el('tr'),n=credit(c.code);sum+=n;r.appendChild(el('td','c',c.code));r.appendChild(el('td','',c.name));r.appendChild(el('td','n',String(n)));r.appendChild(el('td','n','99'));t.appendChild(r)});
- var r=el('tr','sum'),q=el('td','','Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n total',String(sum)));r.appendChild(el('td'));t.appendChild(r);box.appendChild(t);
+ var mj=d.majors||[];if(mj.length){sum+=3;if(mj.length>1){var z=el('tr'),y=el('td','pick','专业课：下面4门只填1门，按你自己报的专业选');y.colSpan=4;z.appendChild(y);t.appendChild(z)}
+  mj.forEach(function(c){var r=el('tr');r.appendChild(el('td','c',c.code));var m=el('td');m.appendChild(el('b','',c.major+'专业'));m.appendChild(el('div','',c.name));r.appendChild(m);r.appendChild(el('td','n','3'));r.appendChild(el('td','n','99'));t.appendChild(r)})}
+ var r=el('tr','sum'),q=el('td','',d.other?'Total 总学分：老师安排好课再填':mj.length>1?'Total 总学分（专业课算1门）':'Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n total',d.other?'':String(sum)));r.appendChild(el('td'));t.appendChild(r);box.appendChild(t);
+ if(mj.length>1)box.appendChild(el('p','msg warn','专业课要跟你自己报的专业一致，选错了自己负责。不确定自己是哪个专业，先问清楚再交报课单。'));
+ if(d.other)box.appendChild(el('p','msg warn','你还有其他课由老师当面安排。先找老师确认，再交报课单。'));
  box.appendChild(el('p','mute','Group 都填99，是中文项目的组。Remarks 空着不填。电话、邮箱填自己的，最下面 Student 处签姓名拼音和日期。'))}
 function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
  ['周一','周二','周三','周四','周五','周六'].forEach(function(n,d){var r=el('tr');r.appendChild(el('th','',n));[0,1].forEach(function(p){var c=el('td');
@@ -57,12 +61,13 @@ function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 
 function wd(x){var a=x.split('/');return '周'+'日一二三四五六'[new Date(2027,a[0]-1,+a[1]).getDay()]}
 function md(x){var a=x.split('/');return a[0]+'月'+a[1]+'日'}
 function mbaGo(a,d){if(d.preview)a.appendChild(el('div','msg warn','预览：现在没有锁。正式使用时，报课核对无误才会显示这部分。'));
- if(d.go.length){a.appendChild(el('p','','每门课上7个全天，时间都是 9:00-16:00。'));
- d.go.forEach(function(g){var r=el('div','row');r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));r.appendChild(el('div','','教室 '+g.room+'　老师 '+g.teacher));
-  r.appendChild(el('div','when',g.dates.map(function(x){return md(x)+wd(x)}).join('、')));r.appendChild(el('div','',g.exam?'期末考试 '+g.exam+'，教室不变':'不考试，按论文进度'));a.appendChild(r)})}
- (d.wait||[]).forEach(function(c){var r=el('div','row');r.appendChild(el('div','code',c.code));r.appendChild(el('div','',c.name));r.appendChild(el('div','mute','上课时间等老师通知。'));a.appendChild(r)});
- if(d.go.length>1){var all=[];d.go.forEach(function(g){g.dates.forEach(function(x){all.push([x,g.code,g.room])});});all.sort(function(m,n){var p=m[0].split('/'),q=n[0].split('/');return p[0]-q[0]||p[1]-q[1]});
-  var s=el('details'),t=el('table','reg');s.appendChild(el('summary','','按日期看，一共 '+all.length+' 天'));all.forEach(function(x){var r=el('tr');r.appendChild(el('td','c',md(x[0])));r.appendChild(el('td','',wd(x[0])+'　'+x[1]));r.appendChild(el('td','n',x[2]));t.appendChild(r)});s.appendChild(t);a.appendChild(s)}}
+ var gm=d.goMajors||[],card=function(g){var r=el('div','row');if(g.major)r.appendChild(el('div','when',g.major+'专业'));r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));r.appendChild(el('div','','教室 '+g.room+'　老师 '+g.teacher));
+  r.appendChild(el('div','when',g.dates.map(function(x){return md(x)+wd(x)}).join('、')));r.appendChild(el('div','',g.exam?'期末考试 '+g.exam+'，教室不变':'不考试，按论文进度'));a.appendChild(r)};
+ a.appendChild(el('p','','每门课上7个全天，时间都是 9:00-16:00。'));d.go.forEach(card);
+ if(gm.length>1)a.appendChild(el('p','msg warn','专业课：下面4门只上你报的那1门。'));gm.forEach(card);
+ if(d.other)a.appendChild(el('p','msg warn','其他课由老师当面安排。'));
+ var L=d.go.concat(gm.length==1?gm:[]);if(L.length>1){var all=[];L.forEach(function(g){g.dates.forEach(function(x){all.push([x,g.code,g.room])})});all.sort(function(m,n){var p=m[0].split('/'),q=n[0].split('/');return p[0]-q[0]||p[1]-q[1]});
+  var s=el('details'),t=el('table','reg');s.appendChild(el('summary','','按日期看'+(gm.length>1?'（不含专业课）':'')+'，一共 '+all.length+' 天'));all.forEach(function(x){var r=el('tr');r.appendChild(el('td','c',md(x[0])));r.appendChild(el('td','',wd(x[0])+'　'+x[1]));r.appendChild(el('td','n',x[2]));t.appendChild(r)});s.appendChild(t);a.appendChild(s)}}
 function err(t){$('err').textContent=t;$('err').hidden=!t}
 $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g,'');err('');
  if(v.length!=10){err('学号是10位数字，你输入了'+v.length+'位，请检查。');return}
@@ -75,7 +80,7 @@ $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g
 function done(){$('go').disabled=false;$('go').textContent='查询'}
 $('no').onclick=$('again').onclick=function(){cur=null;$('id').value='';show('f');$('id').focus()};
 $('yes').onclick=function(){var d=cur,s=$('st'),a=$('act');$('rn').textContent=d.name;$('ri').textContent=d.id;
- $('cnt').textContent=d.reg.length?'一共 '+d.reg.length+' 门。课号和课名要一模一样地抄。':d.contact?'你的选课要单独安排，请联系学院办公室（12栋6楼）。':'你这学期不用报课。';$('ex').textContent=d.mba?'5月5日-9日 期末考试，每门课的时间看上面':'5月10日-15日 期末考试，时间和教室跟平时上课一样';form($('reg'),d);$('flow').hidden=!d.reg.length;$('fd').open=d.status!='ok';s.textContent='';a.textContent='';
+ $('cnt').textContent=d.reg.length?(d.other?'这里先列出 ':'一共 ')+(d.reg.length+((d.majors||[]).length?1:0))+' 门'+((d.majors||[]).length>1?'：'+d.reg.length+' 门固定，加 1 门专业课':'')+'。课号和课名要一模一样地抄。':d.contact?'你的选课要单独安排，请联系学院办公室（12栋6楼）。':'你这学期不用报课。';$('ex').textContent=d.mba?'5月5日-9日 期末考试，每门课的时间看上面':'5月10日-15日 期末考试，时间和教室跟平时上课一样';form($('reg'),d);$('flow').hidden=!d.reg.length;$('fd').open=d.status!='ok';s.textContent='';a.textContent='';
  if(!d.reg.length)s.appendChild(el('p','mute','不用核对。'));
  else if(d.status=='before')s.appendChild(el('div','msg warn','报课还没开始，暂定1月11日。'));
  else if(d.status=='ok')s.appendChild(el('div','msg ok','已核对，全部报对了。'));
