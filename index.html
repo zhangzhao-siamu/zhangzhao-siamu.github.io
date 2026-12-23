@@ -14,7 +14,7 @@ button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button
 th{background:#4472c4;color:#fff;border-radius:4px;padding:6px 2px;font-size:13px}th:first-child{width:38px}td{background:#f3f5f9;color:#5c6880;border:2px solid transparent;border-radius:6px;padding:6px;vertical-align:top;overflow-wrap:break-word}
 td b{display:block;font-size:14px}td.me{background:#fff4d6;color:var(--ink);border:3px solid #d92d20}td .t{color:#b3261e;font-weight:700}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-table.reg{font-size:14px}.reg th:first-child{width:78px}.reg th:last-child{width:52px}.reg td{background:#f3f5f9;color:var(--ink);padding:8px 6px}.reg .c{font-weight:700;font-size:15px;white-space:nowrap}.reg .n{text-align:center;font-weight:700}.reg .sum td{background:#deeaf1;font-weight:700}
+table.reg{font-size:14px}.reg th:first-child{width:78px}.reg th:nth-child(n+3){width:48px;font-size:12px}.reg td{background:#f3f5f9;color:var(--ink);padding:8px 6px}.reg .c{font-weight:700;font-size:15px;white-space:nowrap}.reg .n{text-align:center;font-weight:700}.reg .sum td{background:#deeaf1;font-weight:700}
 summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0}ol{margin:8px 0 12px;padding-left:22px}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -38,7 +38,7 @@ summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0}ol{margin
 <section class="box"><h2>第三步：核对报课</h2><div id="st"></div></section>
 <section class="box"><h2>第四步：实际去上这些课</h2><div id="act"></div></section>
 <section class="box"><h2>开课、放假和考试</h2><ul><li>1月18日 开始上课</li><li>2月3日-9日 春节停课</li><li>4月12日-18日 泼水节停课</li><li>5月10日-15日 期末考试，时间和教室跟平时上课一样</li></ul></section>
-<section class="box"><h2>常见问题</h2><p><b>学校系统里的时间、教室和这里不一样，听哪个？</b><br>上课听这里的。学校系统里的只用来报课。</p><p><b>我报的课和去上的课名字不一样，成绩怎么算？</b><br>成绩按你报课单上报的课登记。</p><p><b>报错了怎么办？</b><br>去学院办公室（12栋5楼）改。改好后，等下次核对，这里会更新。</p><p><b>我续签时已经报过课，为什么显示没报？</b><br>续签时报的是0组，只用来办续签。开学后要按这里的课重新报一次。</p></section>
+<section class="box"><h2>常见问题</h2><p><b>学校系统里的时间、教室和这里不一样，听哪个？</b><br>上课听这里的。学校系统里的只用来报课。</p><p><b>我报的课和去上的课名字不一样，成绩怎么算？</b><br>成绩按你报课单上报的课登记。</p><p><b>报错了怎么办？</b><br>去学院办公室（12栋5楼）改。改好后，等下次核对，这里会更新。</p><p><b>我续签时已经报过课，为什么显示没报？</b><br>续签时报的是0组，只用来办续签。开学后要按这里的课重新报99组。</p></section>
 <button id="again" class="alt">查另一个学号</button></div>
 </main><script>
 var $=function(i){return document.getElementById(i)},cur=null,API='https://script.google.com/macros/s/AKfycbzYFQ5oM5Dm9Eo0s2lriMj_d4CcroqCtQcotup0ZI3TOHGLM_665QD4hfm3ZCoE2muK/exec';
@@ -47,10 +47,10 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function credit(c){return{'130-490':1,'130-491':5,'140-499':6}[c]||3}
 function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slice(0,2),dm=d.group=='数媒',sum=0,f=el('dl');
  [['Semester 学期','2'],['Academic year 学年','2569'],['Faculty 学院',dm?'Communication Arts':y<=65?'International College':'Business Administration'],['Major 专业',dm?'Film Television and Digital Media':'BBA'],['Study year 第几年',String(70-y)],['Degree 学位','Bachelor 打勾'],['Program 班别','Day Program 打勾'],['Name-Surname 姓名',d.name],['Regis. No. 学号',d.id]].forEach(function(x){f.appendChild(el('dt','',x[0]));f.appendChild(el('dd','',x[1]))});box.appendChild(f);
- var t=el('table','reg'),h=el('tr');['Course No.','Course Title','Credit'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
- d.reg.forEach(function(c){var r=el('tr'),n=credit(c.code);sum+=n;r.appendChild(el('td','c',c.code));r.appendChild(el('td','',c.name));r.appendChild(el('td','n',String(n)));t.appendChild(r)});
- var r=el('tr','sum'),q=el('td','','Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n',String(sum)));t.appendChild(r);box.appendChild(t);
- box.appendChild(el('p','mute','Group 和 Remarks 两栏空着不填。电话、邮箱填自己的，最下面 Student 处签姓名拼音和日期。'))}
+ var t=el('table','reg'),h=el('tr');['Course No.','Course Title','Credit','Group'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
+ d.reg.forEach(function(c){var r=el('tr'),n=credit(c.code);sum+=n;r.appendChild(el('td','c',c.code));r.appendChild(el('td','',c.name));r.appendChild(el('td','n',String(n)));r.appendChild(el('td','n','99'));t.appendChild(r)});
+ var r=el('tr','sum'),q=el('td','','Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n total',String(sum)));r.appendChild(el('td'));t.appendChild(r);box.appendChild(t);
+ box.appendChild(el('p','mute','Group 都填99，是中文项目的组。Remarks 空着不填。电话、邮箱填自己的，最下面 Student 处签姓名拼音和日期。'))}
 function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
  ['周一','周二','周三','周四','周五','周六'].forEach(function(n,d){var r=el('tr');r.appendChild(el('th','',n));[0,1].forEach(function(p){var c=el('td');
   g.forEach(function(x){if(x.d!=d||x.p!=p)return;if(x.forCodes)c.className='me';c.appendChild(el('b','',x.code));if(x.special)c.appendChild(el('div','t',x.time));c.appendChild(el('div','',x.name));c.appendChild(el('div','',x.room));c.appendChild(el('div','',x.teacher))});r.appendChild(c)});t.appendChild(r)});return t}
