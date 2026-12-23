@@ -52,6 +52,7 @@ function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slic
  var mj=d.majors||[];if(mj.length){sum+=3;if(mj.length>1){var z=el('tr'),y=el('td','pick','专业课：下面4门只填1门，按你自己报的专业选');y.colSpan=4;z.appendChild(y);t.appendChild(z)}
   mj.forEach(function(c){var r=el('tr');r.appendChild(el('td','c',c.code));var m=el('td');m.appendChild(el('b','',c.major+'专业'));m.appendChild(el('div','',c.name));r.appendChild(m);r.appendChild(el('td','n','3'));r.appendChild(el('td','n','99'));t.appendChild(r)})}
  var r=el('tr','sum'),q=el('td','',mj.length>1?'Total 总学分（专业课算1门）':'Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n total',String(sum)));r.appendChild(el('td'));t.appendChild(r);box.appendChild(t);
+ if(d.ask)box.insertBefore(el('p','msg warn','请先找办公室张老师确认一下情况，再填报课单。'),f);
  if(mj.length>1)box.appendChild(el('p','msg warn','专业课要跟你自己报的专业一致，选错了自己负责。不确定自己是哪个专业，先问清楚再交报课单。'));
  box.appendChild(el('p','mute','Group 都填99，是中文项目的组。Remarks 空着不填。电话、邮箱填自己的，最下面 Student 处签姓名拼音和日期。'))}
 function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
