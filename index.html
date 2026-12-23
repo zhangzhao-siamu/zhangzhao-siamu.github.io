@@ -14,11 +14,11 @@ button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button
 th{background:#4472c4;color:#fff;border-radius:4px;padding:6px 2px;font-size:13px}th:first-child{width:38px}td{background:#f3f5f9;color:#5c6880;border:2px solid transparent;border-radius:6px;padding:6px;vertical-align:top;overflow-wrap:break-word}
 td b{display:block;font-size:14px}td.me{background:#fff4d6;color:var(--ink);border:3px solid #d92d20}td .t{color:#b3261e;font-weight:700}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-table.reg{font-size:14px}.reg th:first-child{width:78px}.reg th:nth-child(n+3){width:48px;font-size:12px}.reg td{background:#f3f5f9;color:var(--ink);padding:8px 6px}.reg .c{font-weight:700;font-size:15px;white-space:nowrap}.reg .n{text-align:center;font-weight:700}.reg .sum td{background:#deeaf1;font-weight:700}
+table.reg{font-size:14px}.reg th:first-child,.reg td.c{width:78px}.reg th:nth-child(n+3){width:48px;font-size:12px}.reg td{background:#f3f5f9;color:var(--ink);padding:8px 6px}.reg .c{font-weight:700;font-size:15px;white-space:nowrap}.reg .n{text-align:center;font-weight:700}.reg .sum td{background:#deeaf1;font-weight:700}
 summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0}ol{margin:8px 0 12px;padding-left:22px}
 [hidden]{display:none!important}
 </style></head><body><main>
-<h1>2/2569 报课和上课查询</h1><p class="mute">暹罗大学中文本科</p>
+<h1>2/2569 报课和上课查询</h1><p class="mute">暹罗大学中文项目，本科和 MBA 都可以查</p>
 <form id="f" class="box"><label for="id">输入你的学号（10位数字）</label><input id="id" inputmode="numeric" autocomplete="off" maxlength="14">
 <p id="err" class="msg bad" style="margin-top:12px" role="alert" hidden></p><button id="go">查询</button></form>
 <section id="who" class="box" hidden><p>请核对，这是你本人吗？</p><div class="who" id="wn"></div><div class="idn" id="wi"></div><p class="mute" id="wg"></p>
@@ -37,7 +37,7 @@ summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0}ol{margin
 <p class="msg warn">“学费缴费通知单”和“学费收据单”丢了不补。收据单办签证要用，一定要保存好。</p></details></section>
 <section class="box"><h2>第三步：核对报课</h2><div id="st"></div></section>
 <section class="box"><h2>第四步：实际去上这些课</h2><div id="act"></div></section>
-<section class="box"><h2>开课、放假和考试</h2><ul><li>1月18日 开始上课</li><li>2月3日-9日 春节停课</li><li>4月12日-18日 泼水节停课</li><li>5月10日-15日 期末考试，时间和教室跟平时上课一样</li></ul></section>
+<section class="box"><h2>开课、放假和考试</h2><ul id="cal"><li>1月18日 开始上课</li><li>2月3日-9日 春节停课</li><li>4月12日-18日 泼水节停课</li><li id="ex"></li></ul></section>
 <section class="box"><h2>常见问题</h2><p><b>学校系统里的时间、教室和这里不一样，听哪个？</b><br>上课听这里的。学校系统里的只用来报课。</p><p><b>我报的课和去上的课名字不一样，成绩怎么算？</b><br>成绩按你报课单上报的课登记。</p><p><b>报错了怎么办？</b><br>去学院办公室（12栋6楼）改。改好后，等下次核对，这里会更新。</p><p><b>我续签时已经报过课，为什么显示没报？</b><br>续签时报的是0组，只用来办续签。开学后要按这里的课重新报99组。</p></section>
 <button id="again" class="alt">查另一个学号</button></div>
 </main><script>
@@ -45,8 +45,8 @@ var $=function(i){return document.getElementById(i)},cur=null,API='https://scrip
 function show(k){$('f').hidden=k!='f';$('who').hidden=k!='who';$('res').hidden=k!='res';window.scrollTo(0,0)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function credit(c){return{'130-490':1,'130-491':5,'140-499':6}[c]||3}
-function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slice(0,2),dm=d.group=='数媒',sum=0,f=el('dl');
- [['Semester 学期','2'],['Academic year 学年','2569'],['Faculty 学院',dm?'Communication Arts':y<=65?'International College':'Business Administration'],['Major 专业',dm?'Film Television and Digital Media':'BBA'],['Study year 第几年',String(70-y)],['Degree 学位','Bachelor 打勾'],['Program 班别','Day Program 打勾'],['Name-Surname 姓名',d.name],['Regis. No. 学号',d.id]].forEach(function(x){f.appendChild(el('dt','',x[0]));f.appendChild(el('dd','',x[1]))});box.appendChild(f);
+function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slice(0,2),dm=d.group=='数媒',mb=d.mba,sum=0,f=el('dl');
+ [['Semester 学期','2'],['Academic year 学年','2569'],['Faculty 学院',mb?'MBA':dm?'Communication Arts':y<=65?'International College':'Business Administration'],['Major 专业',mb?'MBA':dm?'Film Television and Digital Media':'BBA'],['Study year 第几年',String(70-y)],['Degree 学位',(mb?'Master':'Bachelor')+' 打勾'],['Program 班别','Day Program 打勾'],['Name-Surname 姓名',d.name],['Regis. No. 学号',d.id]].forEach(function(x){f.appendChild(el('dt','',x[0]));f.appendChild(el('dd','',x[1]))});box.appendChild(f);if(d.note)box.insertBefore(el('p','msg warn',d.note),f);
  var t=el('table','reg'),h=el('tr');['Course No.','Course Title','Credit','Group'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
  d.reg.forEach(function(c){var r=el('tr'),n=credit(c.code);sum+=n;r.appendChild(el('td','c',c.code));r.appendChild(el('td','',c.name));r.appendChild(el('td','n',String(n)));r.appendChild(el('td','n','99'));t.appendChild(r)});
  var r=el('tr','sum'),q=el('td','','Total 总学分');q.colSpan=2;r.appendChild(q);r.appendChild(el('td','n total',String(sum)));r.appendChild(el('td'));t.appendChild(r);box.appendChild(t);
@@ -54,6 +54,15 @@ function form(box,d){box.textContent='';if(!d.reg.length)return;var y=+d.id.slic
 function table(g){var t=el('table'),h=el('tr');['','上午 09:00-12:00','下午 13:00-16:00'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
  ['周一','周二','周三','周四','周五','周六'].forEach(function(n,d){var r=el('tr');r.appendChild(el('th','',n));[0,1].forEach(function(p){var c=el('td');
   g.forEach(function(x){if(x.d!=d||x.p!=p)return;if(x.forCodes)c.className='me';c.appendChild(el('b','',x.code));if(x.special)c.appendChild(el('div','t',x.time));c.appendChild(el('div','',x.name));c.appendChild(el('div','',x.room));c.appendChild(el('div','',x.teacher))});r.appendChild(c)});t.appendChild(r)});return t}
+function wd(x){var a=x.split('/');return '周'+'日一二三四五六'[new Date(2027,a[0]-1,+a[1]).getDay()]}
+function md(x){var a=x.split('/');return a[0]+'月'+a[1]+'日'}
+function mbaGo(a,d){if(d.preview)a.appendChild(el('div','msg warn','预览：现在没有锁。正式使用时，报课核对无误才会显示这部分。'));
+ if(d.go.length){a.appendChild(el('p','','每门课上7个全天，时间都是 9:00-16:00。'));
+ d.go.forEach(function(g){var r=el('div','row');r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));r.appendChild(el('div','','教室 '+g.room+'　老师 '+g.teacher));
+  r.appendChild(el('div','when',g.dates.map(function(x){return md(x)+wd(x)}).join('、')));r.appendChild(el('div','',g.exam?'期末考试 '+g.exam+'，教室不变':'不考试，按论文进度'));a.appendChild(r)})}
+ (d.wait||[]).forEach(function(c){var r=el('div','row');r.appendChild(el('div','code',c.code));r.appendChild(el('div','',c.name));r.appendChild(el('div','mute','上课时间等老师通知。'));a.appendChild(r)});
+ if(d.go.length>1){var all=[];d.go.forEach(function(g){g.dates.forEach(function(x){all.push([x,g.code,g.room])});});all.sort(function(m,n){var p=m[0].split('/'),q=n[0].split('/');return p[0]-q[0]||p[1]-q[1]});
+  var s=el('details'),t=el('table','reg');s.appendChild(el('summary','','按日期看，一共 '+all.length+' 天'));all.forEach(function(x){var r=el('tr');r.appendChild(el('td','c',md(x[0])));r.appendChild(el('td','',wd(x[0])+'　'+x[1]));r.appendChild(el('td','n',x[2]));t.appendChild(r)});s.appendChild(t);a.appendChild(s)}}
 function err(t){$('err').textContent=t;$('err').hidden=!t}
 $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g,'');err('');
  if(v.length!=10){err('学号是10位数字，你输入了'+v.length+'位，请检查。');return}
@@ -66,7 +75,7 @@ $('f').onsubmit=function(e){e.preventDefault();var v=$('id').value.replace(/\D/g
 function done(){$('go').disabled=false;$('go').textContent='查询'}
 $('no').onclick=$('again').onclick=function(){cur=null;$('id').value='';show('f');$('id').focus()};
 $('yes').onclick=function(){var d=cur,s=$('st'),a=$('act');$('rn').textContent=d.name;$('ri').textContent=d.id;
- $('cnt').textContent=d.reg.length?'一共 '+d.reg.length+' 门。课号和课名要一模一样地抄。':'你这学期不用报课。';form($('reg'),d);$('flow').hidden=!d.reg.length;$('fd').open=d.status!='ok';s.textContent='';a.textContent='';
+ $('cnt').textContent=d.reg.length?'一共 '+d.reg.length+' 门。课号和课名要一模一样地抄。':d.contact?'你的选课要单独安排，请联系学院办公室（12栋6楼）。':'你这学期不用报课。';$('ex').textContent=d.mba?'5月5日-9日 期末考试，每门课的时间看上面':'5月10日-15日 期末考试，时间和教室跟平时上课一样';form($('reg'),d);$('flow').hidden=!d.reg.length;$('fd').open=d.status!='ok';s.textContent='';a.textContent='';
  if(!d.reg.length)s.appendChild(el('p','mute','不用核对。'));
  else if(d.status=='before')s.appendChild(el('div','msg warn','报课还没开始，暂定1月11日。'));
  else if(d.status=='ok')s.appendChild(el('div','msg ok','已核对，全部报对了。'));
@@ -74,6 +83,8 @@ $('yes').onclick=function(){var d=cur,s=$('st'),a=$('act');$('rn').textContent=d
  else{s.appendChild(el('div','msg bad','报课有误，请去学院办公室改正。'));
   [['少报了',d.missing],['多报了',d.extra]].forEach(function(x){if(x[1].length)s.appendChild(el('p','',x[0]+'：'+x[1].map(function(c){return c.code+' '+c.name}).join('、')))})}
  if(!d.go)a.appendChild(el('p','mute','报课核对无误后，这里会显示上课时间、教室和老师。'));
+ else if(d.contact)a.appendChild(el('p','mute','选课定好后再安排。'));
+ else if(d.mba&&d.reg.length)mbaGo(a,d);
  else if(!d.go.length)a.appendChild(el('p','','你这学期没有要去教室上的课。'+(d.reg.some(function(c){return c.code=='130-491'})?'130-491 是实习。':'')));
  else{if(d.preview)a.appendChild(el('div','msg warn','预览：现在没有锁。正式使用时，报课核对无误才会显示这部分。'));a.appendChild(el('p','','红框里是你要上的课，一共 '+d.go.length+' 节。'));a.appendChild(table(d.grid));a.appendChild(el('p','mute','下面写明每节课对应你报的哪门课。'));d.go.forEach(function(g){var r=el('div','row');r.appendChild(el('div','when',g.day+' '+g.time));r.appendChild(el('div','code',g.code));r.appendChild(el('div','',g.name));
   r.appendChild(el('div','','教室 '+g.room+'　老师 '+g.teacher));if(g.note)r.appendChild(el('div','',g.note));if(g.exam)r.appendChild(el('div','','期末考试 '+g.exam+'，教室不变'));r.appendChild(el('div','mute','对应你报的：'+g.forCodes.join('、')));a.appendChild(r)})}
